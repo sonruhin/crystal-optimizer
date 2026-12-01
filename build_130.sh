@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Crystal Optimizer 1.3.0 - Termux build script
-# Run:  bash build_130.sh
+# Run:  bash build_130.sh   (build inside Termux home, not on /sdcard)
 set -e
 cd "$(dirname "$0")"
 
@@ -13,14 +13,31 @@ echo "[1/3] Java:"; java -version
 GRADLE_VER=9.2.0
 DIST="$HOME/.crystalpvp-gradle"
 GH="$DIST/gradle-$GRADLE_VER"
-if [ ! -x "$GH/bin/gradle" ]; then
-  echo "[2/3] Downloading Gradle $GRADLE_VER ..."
+
+# Use a Gradle that is already installed (old build, wrapper cache, pkg) instead of downloading 130 MB again.
+find_gradle() {
+  if command -v gradle >/dev/null 2>&1; then command -v gradle; return 0; fi
+  for g in "$HOME"/gradle-*/bin/gradle "$GH/bin/gradle" \
+           "$HOME"/.crystalpvp-gradle/gradle-*/bin/gradle \
+           "$HOME"/.gradle/wrapper/dists/*/*/gradle-*/bin/gradle \
+           "$PREFIX"/opt/gradle*/bin/gradle; do
+    if [ -x "$g" ]; then echo "$g"; return 0; fi
+  done
+  return 1
+}
+
+GRADLE=""
+if GRADLE=$(find_gradle); then
+  echo "[2/3] Using existing Gradle: $GRADLE"
+else
+  GRADLE="$GH/bin/gradle"
+  echo "[2/3] Downloading Gradle $GRADLE_VER (129 MB, needs a good connection) ..."
   mkdir -p "$DIST"
   cd "$DIST"
   if command -v curl >/dev/null 2>&1; then
-    curl -fL -o gradle.zip "https://services.gradle.org/distributions/gradle-$GRADLE_VER-bin.zip"
+    curl -fL -C - -o gradle.zip "https://services.gradle.org/distributions/gradle-$GRADLE_VER-bin.zip"
   else
-    wget -O gradle.zip "https://services.gradle.org/distributions/gradle-$GRADLE_VER-bin.zip"
+    wget -c -O gradle.zip "https://services.gradle.org/distributions/gradle-$GRADLE_VER-bin.zip"
   fi
   unzip -o -q gradle.zip
   rm -f gradle.zip
@@ -28,7 +45,10 @@ if [ ! -x "$GH/bin/gradle" ]; then
 fi
 
 echo "[3/3] Building (first run downloads Minecraft/Fabric, can take a few minutes) ..."
-"$GH/bin/gradle" build --no-daemon
+if ! "$GRADLE" build --offline --no-daemon; then
+  echo "     Offline build failed (cache incomplete?) - retrying with network ..."
+  "$GRADLE" build --no-daemon
+fi
 
 JAR=$(ls -t build/libs/crystalpvp-*.jar 2>/dev/null | grep -v sources | head -1 || true)
 if [ -z "$JAR" ]; then
