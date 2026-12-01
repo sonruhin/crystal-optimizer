@@ -1,0 +1,93 @@
+# Hər sətir bir class və ya paketdir. "#" ilə başlayan sətirlər şərhdir.
+#   tam.class.Adi      -> tək class (daxili class-lar $ ilə avtomatik daxil edilir)
+#   tam.paket.*        -> paketin birbaşa class-ları
+# ---------- GUI / Screen / Input (1.21.9+ input event dəyişiklikləri daxil) ----------
+net.minecraft.client.gui.screens.Screen
+net.minecraft.client.gui.GuiGraphics
+net.minecraft.client.gui.Font
+net.minecraft.client.gui.components.*
+net.minecraft.client.gui.components.events.*
+net.minecraft.client.gui.navigation.*
+net.minecraft.client.gui.render.*
+net.minecraft.client.gui.render.state.*
+net.minecraft.client.input.*
+net.minecraft.client.KeyMapping
+net.minecraft.client.Options
+net.minecraft.client.MouseHandler
+net.minecraft.client.KeyboardHandler
+net.minecraft.client.Minecraft
+net.minecraft.client.gui.screens.inventory.InventoryScreen
+net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
+net.minecraft.client.gui.screens.inventory.tooltip.*
+com.mojang.blaze3d.platform.InputConstants
+com.mojang.blaze3d.platform.Window
+com.mojang.blaze3d.platform.NativeImage
+# ---------- Render pipeline / teksturalar ----------
+net.minecraft.client.renderer.RenderPipelines
+net.minecraft.client.renderer.texture.TextureManager
+net.minecraft.client.renderer.texture.DynamicTexture
+net.minecraft.client.renderer.texture.AbstractTexture
+net.minecraft.client.renderer.entity.state.*
+net.minecraft.client.renderer.entity.EntityRenderDispatcher
+net.minecraft.client.renderer.entity.player.*
+net.minecraft.client.renderer.ItemInHandRenderer
+net.minecraft.resources.Identifier
+net.minecraft.client.resources.PlayerSkin
+net.minecraft.client.player.AbstractClientPlayer
+net.minecraft.client.player.LocalPlayer
+# ---------- Zirehli oyunçu / büyü / atribut / tooltip ----------
+net.minecraft.world.item.ItemStack
+net.minecraft.world.item.TooltipFlag
+net.minecraft.world.item.Item
+net.minecraft.world.item.Items
+net.minecraft.world.item.equipment.*
+net.minecraft.world.item.enchantment.*
+net.minecraft.core.component.DataComponents
+net.minecraft.core.component.DataComponentGetter
+net.minecraft.world.entity.EquipmentSlot
+net.minecraft.world.entity.LivingEntity
+net.minecraft.world.entity.ai.attributes.*
+net.minecraft.world.item.component.ItemAttributeModifiers
+net.minecraft.world.item.component.Tool
+# ---------- İnventar / slot / klik ----------
+net.minecraft.world.entity.player.Inventory
+net.minecraft.world.inventory.AbstractContainerMenu
+net.minecraft.world.inventory.InventoryMenu
+net.minecraft.world.inventory.ClickType
+net.minecraft.world.inventory.Slot
+net.minecraft.client.multiplayer.MultiPlayerGameMode
+net.minecraft.client.multiplayer.ClientPacketListener
+net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket
+net.minecraft.network.protocol.game.ServerboundContainerClickPacket
+# ---------- Səs ----------
+net.minecraft.client.sounds.*
+net.minecraft.client.resources.sounds.*
+net.minecraft.sounds.SoundEvents
+net.minecraft.sounds.SoundEvent
+net.minecraft.sounds.SoundSource
+net.minecraft.client.resources.sounds.Sound
+com.mojang.blaze3d.audio.*
+# ---------- Qoyma / partlatma (rightClickDelay, missTime, startUseItem və s.) ----------
+net.minecraft.world.level.block.RespawnAnchorBlock
+net.minecraft.world.item.EndCrystalItem
+net.minecraft.world.entity.boss.enderdragon.EndCrystal
+net.minecraft.world.phys.BlockHitResult
+net.minecraft.world.phys.EntityHitResult
+net.minecraft.world.phys.HitResult
+# ---------- Fabric API ----------
+net.fabricmc.fabric.api.client.keybinding.v1.*
+net.fabricmc.fabric.api.client.screen.v1.*
+net.fabricmc.fabric.api.client.event.lifecycle.v1.*
+net.fabricmc.fabric.api.client.command.v2.*
+net.fabricmc.fabric.api.client.rendering.v1.*
+net.fabricmc.fabric.api.resource.*
+net.fabricmc.loader.api.FabricLoader
+# ---------- added in stage 2 ----------
+net.minecraft.world.entity.Entity
+net.minecraft.world.level.Level
+net.minecraft.client.multiplayer.ClientLevel
+net.minecraft.world.level.block.state.BlockState
+net.minecraft.world.level.block.Blocks
+net.minecraft.client.sounds.SoundBufferLibrary
+net.minecraft.client.sounds.SoundEngine
+com.mojang.blaze3d.audio.OggAudioStream

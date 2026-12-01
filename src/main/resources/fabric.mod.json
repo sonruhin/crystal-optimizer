@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "crystalpvp",
+  "version": "${version}",
+  "name": "Crystal Optimizer",
+  "description": "Crystal Optimizer: independent speed settings, explosion optimizer and a custom menu for crystal/anchor PvP. Made by SONRUHIN.",
+  "license": "MIT",
+  "authors": ["SONRUHIN"],
+  "icon": "assets/crystalpvp/icon.png",
+  "environment": "client",
+  "entrypoints": { "client": ["com.example.crystalpvp.CrystalPvpClient"] },
+  "mixins": [ { "config": "crystalpvp.mixins.json", "environment": "client" } ],
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

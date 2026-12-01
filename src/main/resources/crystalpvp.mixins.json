@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "package": "com.example.crystalpvp.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "MinecraftMixin",
+    "ParticleEngineMixin",
+    "SoundManagerMixin",
+    "AbstractSoundInstanceAccessor",
+    "ItemInHandRendererMixin"
+  ],
+  "injectors": { "defaultRequire": 0 }
+}
