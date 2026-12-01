@@ -58,6 +58,9 @@ public final class TextRow extends Row {
         return new int[]{rx + rw - w - 10, ry + 10, w, 16};
     }
 
+    @Override protected int reserveName(Font f) { return 10 + Math.min(180, rw - 130); }
+    @Override protected int reserveDesc(Font f) { return 10 + Math.min(180, rw - 130); }
+
     @Override
     protected void renderControl(GuiGraphics g, Font font, int mx, int my, float dt) {
         int[] r = fieldRect();

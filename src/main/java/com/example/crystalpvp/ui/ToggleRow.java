@@ -18,6 +18,9 @@ public final class ToggleRow extends Row {
         this.def = def; this.get = get; this.set = set;
     }
 
+    @Override protected int reserveName(Font f) { return 76 + f.width("OFF"); }
+    @Override protected int reserveDesc(Font f) { return 76 + f.width("OFF"); }
+
     @Override
     protected void renderControl(GuiGraphics g, Font font, int mx, int my, float dt) {
         boolean on = get.getAsBoolean();

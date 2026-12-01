@@ -116,6 +116,7 @@ public final class PresetsView {
         Gfx.glow(g, nm[0], nm[1], nm[2], nm[3], 5, Gfx.ACCENT, editingName ? 1f : 0f);
         Gfx.rrectBordered(g, nm[0], nm[1], nm[2], nm[3], 5, Gfx.TRACK, editingName ? Gfx.ACCENT : Gfx.BORDER);
         String shown = editingName ? nameBuf : p.name;
+        while (shown.length() > 4 && f.width(shown) > nm[2] - 80) shown = shown.substring(0, shown.length() - 1);
         Gfx.text(g, f, shown + (editingName && (System.nanoTime() / 500_000_000L) % 2 == 0 ? "_" : ""), nm[0] + 6, nm[1] + 5, Gfx.TEXT);
         if (!editingName) Gfx.textScaled(g, f, "click to rename", nm[0] + nm[2] - 62, nm[1] + 6, 0.7f, Gfx.DIM);
 
@@ -286,7 +287,7 @@ public final class PresetsView {
             listOffset = Gfx.clamp(listOffset - (int) Math.signum(dy), 0, Math.max(0, presets().size() - 9));
             return true;
         }
-        scrollY = Gfx.clamp(scrollY - (float) dy * 24f, 0f, Math.max(0, contentH - viewH));
+        scrollY = Gfx.clamp(scrollY - (float) dy * 16f, 0f, Math.max(0, contentH - viewH));
         return true;
     }
 

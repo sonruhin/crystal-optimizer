@@ -145,8 +145,8 @@ public final class PacksView {
         toast.accept("Resource pack list refreshed (" + n + " pack" + (n == 1 ? "" : "s") + ")");
     }
 
-    private int[] refreshRect() { return new int[]{x0, y0 + 18, 64, 16}; }
-    private int[] vanillaRect() { return new int[]{x0 + 68, y0 + 18, 92, 16}; }
+    private int[] refreshRect() { return new int[]{x0 + w0 - 164, y0 + 2, 64, 16}; }
+    private int[] vanillaRect() { return new int[]{x0 + w0 - 96, y0 + 2, 92, 16}; }
     private int[] rowRect(int i) { return new int[]{x0, listTop() + i * ROW - scroll, w0, ROW - 3}; }
     private int listTop() { return y0 + 40; }
 
@@ -163,12 +163,16 @@ public final class PacksView {
         scroll = Gfx.clamp(scroll, 0, Math.max(0, list.size() - visible));
 
         Gfx.text(g, f, "Resource Packs", x + 2, y + 3, Gfx.TEXT);
-        Gfx.textScaled(g, f, "click a pack to switch its textures on / off", x + 2, y + 15, 0.65f, Gfx.DIM);
+        // hint sits on its own line and is cut short before the buttons on the right
+        String hint = "click a pack to switch its textures on / off";
+        int hintRoom = Math.max(30, w - 172);
+        while (hint.length() > 6 && f.width(hint) * 0.65f > hintRoom) hint = hint.substring(0, hint.length() - 2);
+        Gfx.textScaled(g, f, hint, x + 2, y + 15, 0.65f, Gfx.DIM);
         int[] rr = refreshRect(), vr = vanillaRect();
         button(g, f, rr, "Refresh", interactive && Gfx.in(mx, my, rr[0], rr[1], rr[2], rr[3]), Gfx.ACCENT);
         button(g, f, vr, "Vanilla Only", interactive && Gfx.in(mx, my, vr[0], vr[1], vr[2], vr[3]), Gfx.BAD);
-        Gfx.textScaled(g, f, list.size() + " installed pack" + (list.size() == 1 ? "" : "s"),
-                x + w - 78, y + 21, 0.65f, Gfx.DIM);
+        String cnt = list.size() + " installed pack" + (list.size() == 1 ? "" : "s");
+        Gfx.textScaled(g, f, cnt, x + w - 2 - Math.round(f.width(cnt) * 0.62f), y + 24, 0.62f, Gfx.DIM);
 
         g.enableScissor(x - 2, listTop(), x + w + 2, y + h);
         if (list.isEmpty()) {

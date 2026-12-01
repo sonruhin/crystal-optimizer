@@ -20,8 +20,8 @@ public final class UpdatesView {
 
     public UpdatesView(Consumer<String> toast) { this.toast = toast; }
 
-    private int[] checkRect() { return new int[]{x0, y0 + 46, 132, 18}; }
-    private int[] installRect() { return new int[]{x0 + 138, y0 + 46, 132, 18}; }
+    private int[] checkRect() { return new int[]{x0, y0 + 20, 132, 18}; }
+    private int[] installRect() { return new int[]{x0 + 138, y0 + 20, 132, 18}; }
 
     private void button(GuiGraphics g, Font f, int[] r, String label, boolean hov, int accent, boolean enabled) {
         int tc = enabled ? Gfx.TEXT : Gfx.DIM;
@@ -55,14 +55,6 @@ public final class UpdatesView {
         String cur = "installed: v" + UpdateChecker.currentVersion();
         Gfx.textScaled(g, f, cur, x + w - 4 - Math.round(f.width(cur) * 0.7f), y + 5, 0.7f, Gfx.DIM);
 
-        boolean configured = UpdateChecker.configured();
-        String repoLine = configured ? UpdateChecker.repo() : "no repo set (Settings > Update Repo)";
-        Gfx.textScaled(g, f, "GitHub: " + repoLine, x + 2, y + 16, 0.72f, configured ? Gfx.DIM : Gfx.WARN);
-        String tokenLine = (PvpConfig.I.updateToken == null || PvpConfig.I.updateToken.isBlank())
-                ? "Token: not set (only needed for a private repo)"
-                : "Token: ******** set";
-        Gfx.textScaled(g, f, tokenLine, x + 2, y + 29, 0.65f, Gfx.DIM);
-
         boolean busy = UpdateChecker.busy();
         int[] c = checkRect(), i = installRect();
         boolean ch = interactive && Gfx.in(mx, my, c[0], c[1], c[2], c[3]);
@@ -72,7 +64,7 @@ public final class UpdatesView {
                 !busy && UpdateChecker.updateReady());
 
         // status
-        int sy = y + 72;
+        int sy = y + 48;
         int dot = "error".equals(UpdateChecker.state) ? Gfx.BAD
                 : "done".equals(UpdateChecker.state) ? Gfx.GOOD
                 : "idle".equals(UpdateChecker.state) ? Gfx.DIM : Gfx.WARN;
@@ -89,19 +81,6 @@ public final class UpdatesView {
             Gfx.rrect(g, x + 2, py, w - 8, 6, 3, Gfx.TRACK);
             int fw = Math.round((w - 8) * Gfx.clamp(UpdateChecker.progress, 0f, 1f));
             if (fw > 0) Gfx.rrect(g, x + 2, py, fw, 6, 3, Gfx.ACCENT);
-        }
-
-        // help text
-        int hy = sy + ("downloading".equals(UpdateChecker.state) ? 62 : 50);
-        String[] help = {
-                "1. Settings > Update Repo: type owner/repo and press Enter",
-                "2. Private repo: paste a GitHub Token there too (repo read access)",
-                "3. Publish a release with the built .jar as an asset",
-                "Install writes the jar into mods/ and removes the old version.",
-                "Restart Minecraft after installing to load the new version."
-        };
-        for (int k = 0; k < help.length && hy + k * 11 < y + h - 4; k++) {
-            Gfx.textScaled(g, f, help[k], x + 2, hy + k * 11, 0.66f, Gfx.DIM);
         }
     }
 

@@ -25,6 +25,9 @@ public final class ActionRow extends Row {
 
     private int col() { return accent == 0 ? Gfx.ACCENT : accent; }
 
+    @Override protected int reserveName(Font f) { return 24 + Math.max(44, f.width(label.get()) + 16); }
+    @Override protected int reserveDesc(Font f) { return 24 + Math.max(44, f.width(label.get()) + 16); }
+
     @Override
     protected void renderControl(GuiGraphics g, Font font, int mx, int my, float dt) {
         String s = label.get();

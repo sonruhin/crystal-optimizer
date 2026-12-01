@@ -99,7 +99,7 @@ public final class UpdateChecker {
         if (busy()) return;
         if (!configured()) {
             state = "error";
-            message = "Set your repo first: Settings > Update Repo (owner/repo)";
+            message = "Update repo is not set";
             return;
         }
         state = "checking";

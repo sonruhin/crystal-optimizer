@@ -51,6 +51,9 @@ public final class SoundRow extends Row {
         Gfx.text(g, f, l, r[0] + 5, r[1] + 4, Gfx.TEXT);
     }
 
+    @Override protected int reserveName(Font f) { return 76 + f.width("MUTED"); }
+    @Override protected int reserveDesc(Font f) { return 76 + f.width("MUTED"); }
+
     @Override
     protected void renderControl(GuiGraphics g, Font font, int mx, int my, float dt) {
         PvpConfig.SoundSetting st = s();
@@ -146,9 +149,8 @@ public final class SoundRow extends Row {
 
     @Override
     public boolean scroll(double mx, double my, double dy, int step) {
-        if (dy == 0 || !Gfx.in(mx, my, trackX() - 5, ry + 22, trackW() + 10, 26)) return false;
-        setVolume(s().volume + (dy > 0 ? step : -step));
-        return true;
+        // no wheel value change: drag the knob instead
+        return false;
     }
 
     @Override

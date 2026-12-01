@@ -30,17 +30,40 @@ GRADLE=""
 if GRADLE=$(find_gradle); then
   echo "[2/3] Using existing Gradle: $GRADLE"
 else
+  # Termux ships Gradle in its own repo: far smaller and faster than the 129 MB zip
+  if command -v pkg >/dev/null 2>&1; then
+    echo "[2/3] No Gradle found - trying the Termux package (small, fast) ..."
+    pkg install -y gradle >/dev/null 2>&1 || true
+    GRADLE=$(find_gradle) || GRADLE=""
+    [ -n "$GRADLE" ] && echo "     got $GRADLE"
+  fi
+fi
+
+if [ -z "$GRADLE" ]; then
   GRADLE="$GH/bin/gradle"
   echo "[2/3] Downloading Gradle $GRADLE_VER (129 MB, needs a good connection) ..."
   mkdir -p "$DIST"
   cd "$DIST"
-  if command -v curl >/dev/null 2>&1; then
-    curl -fL -C - -o gradle.zip "https://services.gradle.org/distributions/gradle-$GRADLE_VER-bin.zip"
-  else
-    wget -c -O gradle.zip "https://services.gradle.org/distributions/gradle-$GRADLE_VER-bin.zip"
+  GZ="gradle-$GRADLE_VER-bin.zip"
+  OK=0
+  for BASE in "https://services.gradle.org/distributions" \
+              "https://downloads.gradle.org/distributions" \
+              "https://mirrors.cloud.tencent.com/gradle"; do
+    echo "     from $BASE"
+    if command -v curl >/dev/null 2>&1; then
+      curl -fL --connect-timeout 15 -C - -o "$GZ" "$BASE/$GZ" && OK=1
+    else
+      wget -c --timeout=15 -O "$GZ" "$BASE/$GZ" && OK=1
+    fi
+    [ "$OK" = "1" ] && break
+    echo "     mirror failed, trying the next one"
+  done
+  if [ "$OK" != "1" ]; then
+    echo "[X] Could not download Gradle. Install it with:  pkg install gradle"
+    exit 1
   fi
-  unzip -o -q gradle.zip
-  rm -f gradle.zip
+  unzip -o -q "$GZ"
+  rm -f "$GZ"
   cd - >/dev/null
 fi
 

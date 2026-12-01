@@ -154,15 +154,6 @@ public class ModMenuScreen extends Screen {
                 "inventory arrange clicks speed sort", 1, 9, 3,
                 () -> PvpConfig.I.invOpsPerTick, v -> { PvpConfig.I.invOpsPerTick = v; PvpConfig.save(); },
                 v -> v + " / tick"));
-        st.add(new TextRow("Update Repo", "Your private GitHub repo: owner/repo (click to type, right click to paste)", "reset",
-                "update github repo private owner repository auto update", "owner/repo", 64, false,
-                () -> PvpConfig.I.updateRepo, v -> { PvpConfig.I.updateRepo = v; PvpConfig.save(); },
-                row -> beginEdit(row)));
-        st.add(new TextRow("Update Token", "Optional GitHub token for a private repo (click to type, right click to paste).", "reset",
-                "update github token private auth access key", "not set", 128, true,
-                () -> PvpConfig.I.updateToken, v -> { PvpConfig.I.updateToken = v; PvpConfig.save(); },
-                row -> beginEdit(row)));
-
         searchable.addAll(tabRows.get(SPEEDS));
         searchable.addAll(tabRows.get(SOUNDS));
         searchable.addAll(tabRows.get(SETTINGS));
@@ -348,8 +339,9 @@ public class ModMenuScreen extends Screen {
             if (tabActive[i] > 0.05f) Gfx.rrect(g, r[0], r[1] + 4, 2, r[3] - 8, 1, Gfx.alpha(Gfx.ACCENT, tabActive[i]));
             int is = Math.min(14, r[3] - 4);
             Gfx.icon(g, TAB_ICON[i], r[0] + 6, r[1] + (r[3] - is) / 2, is, 1f);
-            Gfx.text(g, this.font, TAB_LABEL[i], r[0] + 24, r[1] + (r[3] - 8) / 2, Gfx.TEXT);
-        }
+            String tl = TAB_LABEL[i];
+            while (tl.length() > 3 && this.font.width(tl) > r[2] - 30) tl = tl.substring(0, tl.length() - 2);
+            Gfx.text(g, this.font, tl, r[0] + 24, r[1] + (r[3] - 8) / 2, Gfx.TEXT);        }
 
         Gfx.textScaled(g, this.font, "Made by", px + 12, py + ph - 24, 0.75f, Gfx.DIM);
         Gfx.text(g, this.font, "SONRUHIN", px + 12, py + ph - 15, Gfx.ACCENT);
@@ -365,7 +357,7 @@ public class ModMenuScreen extends Screen {
             case UPDATES: return "Check your GitHub repo and install new versions without leaving the game";
             case SETTINGS: return "Theme, custom color, Liquid Glass UI, smoothing, performance and updates";
             default: return PvpConfig.I.masterSpeeds
-                    ? "Master switch ON - hover a slider and use the mouse wheel (Shift x5, Ctrl x10)"
+                    ? "Master switch ON - click or drag a slider to change a speed"
                     : "Master switch OFF - every speed is vanilla until you turn it back on";
         }
     }
@@ -565,7 +557,7 @@ public class ModMenuScreen extends Screen {
         for (Row r : rows) {
             if (r.isOver(mx, my) && r.scroll(mx, my, sy, step)) return true;
         }
-        targetScroll = Gfx.clamp(targetScroll - (float) sy * 30f, 0f, maxScroll(rows));
+        targetScroll = Gfx.clamp(targetScroll - (float) sy * 16f, 0f, maxScroll(rows));
         return true;
     }
 

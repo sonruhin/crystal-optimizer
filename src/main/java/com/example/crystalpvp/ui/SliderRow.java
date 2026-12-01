@@ -8,7 +8,7 @@ import java.util.function.IntFunction;
 import java.util.function.IntSupplier;
 
 /**
- * Value slider. Click/drag with the mouse or hover and use the mouse wheel (like the FOV slider).
+ * Value slider. Click or drag the track with the mouse to change the value; the wheel never touches it.
  * Has its own reset button.
  */
 public final class SliderRow extends Row {
@@ -28,6 +28,9 @@ public final class SliderRow extends Row {
     private int trackX() { return rx + 30; }
     private int trackW() { return rw - 30 - 14; }
     private int trackY() { return ry + 29; }
+
+    @Override protected int reserveName(Font f) { return 38 + f.width(fmt.apply(get.getAsInt())); }
+    @Override protected int reserveDesc(Font f) { return 38 + f.width(fmt.apply(get.getAsInt())); }
 
     @Override
     protected void renderControl(GuiGraphics g, Font font, int mx, int my, float dt) {
@@ -82,10 +85,7 @@ public final class SliderRow extends Row {
 
     @Override
     public boolean scroll(double mx, double my, double dy, int step) {
-        if (dy == 0) return false;
-        // only the track zone reacts to the wheel; elsewhere on the row the wheel scrolls the list
-        if (!Gfx.in(mx, my, trackX() - 5, ry + 22, trackW() + 10, h - 4 - 22)) return false;
-        apply(get.getAsInt() + (dy > 0 ? step : -step));
-        return true;
+        // the wheel never changes a value: only click and drag do. The wheel scrolls the menu instead.
+        return false;
     }
 }
