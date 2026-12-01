@@ -128,7 +128,11 @@ public final class PresetsView {
 
         // ---- inventory map ----
         Gfx.textScaled(g, f, "Inventory layout  (left click = place, right click = clear)", rx(), y0 + 62, 0.72f, Gfx.DIM);
-        for (int idx = 0; idx <= 36; idx++) drawSlot(g, f, idx, p, mx, my, interactive);
+        for (int idx = 0; idx <= 36; idx++) {
+            int[] sr = slotRect(idx);
+            if (sr[1] + SLOT < y0 || sr[1] > y0 + viewH) continue;   // off-screen: skip the draw work
+            drawSlot(g, f, idx, p, mx, my, interactive);
+        }
         Gfx.textScaled(g, f, "offhand", slotRect(36)[0] - 2, slotRect(36)[1] + SLOT + 1, 0.6f, Gfx.DIM);
         Gfx.textScaled(g, f, "hotbar", gridX() + 2, slotRect(0)[1] - 7, 0.6f, Gfx.DIM);
 
@@ -137,6 +141,7 @@ public final class PresetsView {
         int n = 0;
         for (String key : ItemPalette.ITEMS.keySet()) {
             int[] r = paletteRect(n++);
+            if (r[1] + SLOT < y0 || r[1] > y0 + viewH) continue;   // off-screen: skip 159 item slots
             boolean hov = interactive && hit(mx, my, r), on = key.equals(brush);
             Gfx.glow(g, r[0], r[1], r[2] - 1, r[3] - 1, 3, Gfx.ACCENT, on ? 0.9f : hov ? 0.4f : 0f);
             Gfx.rrectBordered(g, r[0], r[1], r[2] - 1, r[3] - 1, 3, on ? Gfx.CARD_HOVER : Gfx.TRACK, on ? Gfx.ACCENT : Gfx.BORDER);

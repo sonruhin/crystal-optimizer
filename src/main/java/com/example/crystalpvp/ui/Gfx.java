@@ -231,13 +231,33 @@ public final class Gfx {
         else r = styleRadius(r);
         r = Math.min(r, Math.min(w, h) / 2);
         if (r <= 0) { g.fill(x, y, x + w, y + h, color); return; }
+        // Rounded corners: rows that share the same inset are drawn as one band, so a small radius
+        // costs only a handful of fills instead of two per row (matters a lot in the Presets grid).
+        int runStart = 0, runInset = -1;
         for (int i = 0; i < r; i++) {
-            double dy = r - i - 0.5;
-            int inset = (int) Math.round(r - Math.sqrt(r * r - dy * dy));
-            g.fill(x + inset, y + i, x + w - inset, y + i + 1, color);
-            g.fill(x + inset, y + h - 1 - i, x + w - inset, y + h - i, color);
+            int inset = cornerInset(r, i);
+            if (runInset < 0) { runInset = inset; runStart = i; continue; }
+            if (inset != runInset) {
+                cornerBand(g, x, y, w, h, runStart, i, runInset, color);
+                runInset = inset;
+                runStart = i;
+            }
         }
+        if (runInset >= 0) cornerBand(g, x, y, w, h, runStart, r, runInset, color);
         g.fill(x, y + r, x + w, y + h - r, color);
+    }
+
+    private static int cornerInset(int r, int i) {
+        double dy = r - i - 0.5;
+        return (int) Math.round(r - Math.sqrt(Math.max(0, r * r - dy * dy)));
+    }
+
+    /** Rows [from, to) of the top and the mirrored bottom corner, both at the same horizontal inset. */
+    private static void cornerBand(GuiGraphics g, int x, int y, int w, int h, int from, int to, int inset, int color) {
+        if (to <= from) return;
+        if (x + inset >= x + w - inset) return;
+        g.fill(x + inset, y + from, x + w - inset, y + to, color);
+        g.fill(x + inset, y + h - to, x + w - inset, y + h - from, color);
     }
 
     /** Rectangle with a 1px border. */

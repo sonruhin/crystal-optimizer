@@ -47,7 +47,7 @@ if errorlevel 1 (
 
 echo [3/3] Hazirdir.
 echo.
-echo [OK] Mod fayli: %~dp0build\libs\crystalpvp-1.3.0.jar
+echo [OK] Mod fayli: %~dp0build\libs\crystalpvp-1.3.1.jar
 echo      (-sources.jar yox, adi jar-i .minecraft\mods qovluguna atin)
 goto end
 
