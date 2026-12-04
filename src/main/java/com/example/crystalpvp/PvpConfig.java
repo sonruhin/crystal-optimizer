@@ -55,6 +55,7 @@ public class PvpConfig {
     public boolean hudElementScaleInitialized;
     public boolean hudBottomAnchorFixed; // 1.4.17: restore 1.0 bottom anchors that load() clamped to 0.98
     public boolean crosshairCenterSnapFixed; // 1.4.17: drop the old fixed 2/2 offset for the real window-centre snap
+    public boolean crosshairHudCenterFixed; // 1.4.18: store the crosshair exactly at the screen centre on every aspect ratio
     public boolean armorHudBar = true;
     public boolean armorHudPercent = true;
     public int hudArmorStyle = 1;
@@ -498,6 +499,13 @@ public class PvpConfig {
             }
             I.crosshairCenterSnapFixed = true;
         }
+        if (!I.crosshairHudCenterFixed) {
+            // 1.4.18: ensure the crosshair HUD element is stored at the true screen centre on any
+            // aspect ratio (old 10px auto-snap could leave it slightly off after resizing/layout).
+            float[] c = com.example.crystalpvp.module.HudOverlay.defaultPos(6); // CROSSHAIR
+            if (I.hudX != null && I.hudX.length > 6) { I.hudX[6] = c[0]; I.hudY[6] = c[1]; }
+            I.crosshairHudCenterFixed = true;
+        }
         I.crosshairGap = Math.max(-5, Math.min(10, I.crosshairGap));
         I.crosshairScale = Math.max(50, Math.min(200, I.crosshairScale));
         I.crosshairOffsetX = Math.max(-10, Math.min(10, I.crosshairOffsetX));
@@ -511,7 +519,7 @@ public class PvpConfig {
         I.crosshairEntityTypes = I.crosshairEntityTypes.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9_:, ]", "");
         I.totemWarningScale = Math.max(50, Math.min(200, I.totemWarningScale));
         I.totemWarningColor = Math.max(0, Math.min(16, I.totemWarningColor));
-        I.zoomAmount = Math.max(2, Math.min(10, I.zoomAmount));
+        I.zoomAmount = Math.max(1, Math.min(50, I.zoomAmount));
         I.zoomSpeed = Math.max(1, Math.min(10, I.zoomSpeed));
         I.totemAlarmMs = Math.max(300, Math.min(5000, I.totemAlarmMs));
         I.totemPopScale = Math.max(10, Math.min(100, I.totemPopScale));

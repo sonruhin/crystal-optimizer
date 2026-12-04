@@ -38,11 +38,12 @@ public final class ZoomModule {
         return key != null && key.isDown();
     }
 
-    /** 1/scale for the mouse while zoomed, like Zoomify's proportional mouse sensitivity. */
+    /** 1/scale for the mouse while zoomed, like Zoomify's relative sensitivity. */
     public static float mouseFactor() {
         try {
             if (!PvpConfig.I.zoomEnabled || !PvpConfig.I.zoomSensitivity) return 1f;
         } catch (Exception ignored) { return 1f; }
+        // Match Zoomify: sensitivity is divided by the same zoom divisor while active.
         return active() ? 1f / current : 1f;
     }
 
@@ -51,7 +52,8 @@ public final class ZoomModule {
         boolean held = false;
         try {
             if (PvpConfig.I.zoomEnabled && zoomHeld()) {
-                target = Gfx.clamp(PvpConfig.I.zoomAmount, 2, 10);
+                // 1..50 gives both zoom-out back to normal and much farther zoom-in, like Zoomify scroll steps.
+                target = Gfx.clamp(PvpConfig.I.zoomAmount, 1, 50);
                 held = true;
             }
         } catch (Exception ignored) {}
@@ -90,16 +92,23 @@ public final class ZoomModule {
 
     /**
      * Mouse wheel while the zoom key is held changes the zoom amount, like Zoomify:
-     * scroll up zooms further in, scroll down zooms back out.
+     * scroll up zooms further in, scroll down zooms back out. Returns true when consumed so the
+     * hotbar doesn't move at the same time.
      */
-    public static void onScroll(double vertical) {
+    public static boolean onScroll(double vertical) {
         try {
             Minecraft mc = Minecraft.getInstance();
-            if (!PvpConfig.I.zoomEnabled || mc.screen != null || !zoomHeld()) return;
-            if (vertical == 0) return;
+            if (!PvpConfig.I.zoomEnabled || mc.screen != null || !zoomHeld()) return false;
+            if (vertical == 0) return false;
             int step = vertical > 0 ? 1 : -1;
-            PvpConfig.I.zoomAmount = Gfx.clamp(PvpConfig.I.zoomAmount + step, 2, 10);
-            PvpConfig.save();
-        } catch (Exception ignored) {}
+            int next = Gfx.clamp(PvpConfig.I.zoomAmount + step, 1, 50);
+            if (next != PvpConfig.I.zoomAmount) {
+                PvpConfig.I.zoomAmount = next;
+                PvpConfig.save();
+            }
+            return true; // consume wheel so it never moves the hotbar while zooming
+        } catch (Exception ignored) {
+            return false;
+        }
     }
 }

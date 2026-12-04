@@ -30,17 +30,25 @@ public final class HudLayoutScreen extends Screen {
 
     private int[] doneRect() { return new int[]{width / 2 + 6, height - 30, 68, 20}; }
     private int[] resetRect() { return new int[]{width / 2 - 74, height - 30, 72, 20}; }
-    private int[] panelRect() { return new int[]{Math.max(8, width / 2 - 230), height - 108, Math.min(460, width - 16), 68}; }
+    private int panelDX, panelDY; // 1.4.18: the size/colour panel can be dragged out of the way
+    private static final int PANEL_W = 376, PANEL_H = 64;
+    private boolean panelDrag;
+    private int[] panelRect() {
+        int w = Math.min(PANEL_W, width - 16);
+        int x = Gfx.clamp(width / 2 - w / 2 + panelDX, 8, Math.max(8, width - w - 8));
+        int y = Gfx.clamp(height - 96 + panelDY, 8, Math.max(8, height - PANEL_H - 12));
+        return new int[]{x, y, w, PANEL_H};
+    }
     private int[] scaleTrack() {
         int[] p = panelRect();
-        return new int[]{p[0] + 96, p[1] + 14, p[2] - 210, 8};
+        return new int[]{p[0] + 86, p[1] + 14, p[2] - 190, 7};
     }
     private int[] swatchRect(int i) {
         int[] p = panelRect();
-        int sw = 16, gap = 4;
+        int sw = 13, gap = 3;
         int total = HudOverlay.COLOR_PRESETS.length * (sw + gap) - gap;
         int x0 = p[0] + p[2] - total - 8;
-        return new int[]{x0 + i * (sw + gap), p[1] + 38, sw, sw};
+        return new int[]{x0 + i * (sw + gap), p[1] + 36, sw, sw};
     }
 
     private void button(GuiGraphics g, int[] r, String label, int accent, int mx, int my) {
@@ -54,7 +62,8 @@ public final class HudLayoutScreen extends Screen {
     @Override
     public void render(GuiGraphics g, int mx, int my, float partial) {
         Gfx.refreshTheme();
-        g.fill(0, 0, width, height, Gfx.alpha(0xFF000000, 0.62f));
+        // No blur: just a subtle dark veil so the HUD stays visible (matches user request).
+        g.fill(0, 0, width, height, Gfx.alpha(0xFF000000, 0.28f));
 
         String title = Lang.s("HUD LAYOUT");
         Gfx.textScaled(g, this.font, title, width / 2 - (int) (this.font.width(title) * 1.4f / 2), 12, 1.4f, Gfx.TEXT);
@@ -81,22 +90,23 @@ public final class HudLayoutScreen extends Screen {
 
     private void renderPanel(GuiGraphics g, int mx, int my) {
         int[] p = panelRect();
-        Gfx.rrectBordered(g, p[0], p[1], p[2], p[3], 8, Gfx.alpha(Gfx.CARD, 0.96f), Gfx.BORDER);
+        Gfx.rrectBordered(g, p[0], p[1], p[2], p[3], 7, Gfx.alpha(Gfx.CARD, 0.92f), Gfx.BORDER);
         String nm = Lang.s(HudOverlay.elementName(selected));
-        Gfx.text(g, this.font, nm, p[0] + 10, p[1] + 7, Gfx.TEXT);
+        Gfx.textScaled(g, this.font, nm, p[0] + 8, p[1] + 5, 0.82f, Gfx.TEXT);
+        Gfx.textScaled(g, this.font, Lang.s("Drag to move"), p[0] + p[2] - 58, p[1] + 6, 0.58f, Gfx.DIM);
 
         int[] t = scaleTrack();
         int val = HudOverlay.elemScale(selected);
-        Gfx.textScaled(g, this.font, Lang.s("Size") + " " + val + "%", p[0] + 10, p[1] + 24, 0.7f, Gfx.DIM);
+        Gfx.textScaled(g, this.font, Lang.s("Size") + " " + val + "%", p[0] + 8, p[1] + 22, 0.64f, Gfx.DIM);
         Gfx.rrect(g, t[0], t[1], t[2], t[3], 4, Gfx.TRACK);
         float f = (val - 50) / 150f;
         int fw = Math.max(0, Math.round(t[2] * f));
         if (fw > 0) Gfx.rrect(g, t[0], t[1], fw, t[3], 4, Gfx.mix(Gfx.ACCENT2, Gfx.ACCENT, f));
-        int kx = t[0] + fw - 4;
-        Gfx.glow(g, kx, t[1] - 3, 8, 14, 4, Gfx.ACCENT, 0.7f);
-        Gfx.rrectBordered(g, kx, t[1] - 3, 8, 14, 4, 0xFFFFFFFF, Gfx.ACCENT);
+        int kx = t[0] + fw - 3;
+        Gfx.glow(g, kx, t[1] - 3, 7, 13, 3, Gfx.ACCENT, 0.6f);
+        Gfx.rrectBordered(g, kx, t[1] - 3, 7, 13, 3, 0xFFFFFFFF, Gfx.ACCENT);
 
-        Gfx.textScaled(g, this.font, Lang.s("Colour") + ":", p[0] + 10, p[1] + 41, 0.7f, Gfx.DIM);
+        Gfx.textScaled(g, this.font, Lang.s("Colour"), p[0] + 8, p[1] + 38, 0.64f, Gfx.DIM);
         int current = PvpConfig.I.hudElementColor[selected];
         for (int i = 0; i < HudOverlay.COLOR_PRESETS.length; i++) {
             int[] r = swatchRect(i);
@@ -106,7 +116,7 @@ public final class HudLayoutScreen extends Screen {
             int c = paletteIndex == 0 ? Gfx.ACCENT : HudOverlay.colorFromIndex(paletteIndex);
             Gfx.rrectBordered(g, r[0] - (sel ? 1 : 0), r[1] - (sel ? 1 : 0), r[2] + (sel ? 2 : 0), r[3] + (sel ? 2 : 0),
                     4, c, sel ? Gfx.TEXT : hov ? Gfx.ACCENT : Gfx.BORDER);
-            if (paletteIndex == 0) Gfx.textScaled(g, this.font, "T", r[0] + 5, r[1] + 4, 0.7f, 0xFF000000);
+            if (paletteIndex == 0) Gfx.textScaled(g, this.font, "T", r[0] + 4, r[1] + 3, 0.62f, 0xFF000000);
         }
     }
 
@@ -154,6 +164,20 @@ public final class HudLayoutScreen extends Screen {
             resetAllPositions();
             return true;
         }
+        int[] p = panelRect();
+        if (e.button() == 0 && Gfx.in(mx, my, p[0], p[1], p[2], 18)) {
+            panelDrag = true;
+            offX = (int) mx - p[0];
+            offY = (int) my - p[1];
+            return true;
+        }
+        int[] p = panelRect();
+        if (e.button() == 0 && Gfx.in(mx, my, p[0], p[1], p[2], 18)) {
+            panelDrag = true;
+            offX = (int) mx - p[0];
+            offY = (int) my - p[1];
+            return true;
+        }
         int[] t = scaleTrack();
         if (e.button() == 0 && Gfx.in(mx, my, t[0] - 4, t[1] - 6, t[2] + 8, t[3] + 12)) {
             scaleDragging = true;
@@ -188,6 +212,12 @@ public final class HudLayoutScreen extends Screen {
     @Override
     public boolean mouseDragged(MouseButtonEvent e, double dx, double dy) {
         if (scaleDragging) { setScale(e.x()); return true; }
+        if (panelDrag) {
+            panelDX = (int) e.x() - offX - (width / 2 - Math.min(PANEL_W, width - 16) / 2);
+            panelDY = (int) e.y() - offY - (height - 96);
+            panelRect(); // clamping happens inside panelRect via Gfx.clamp on display
+            return true;
+        }
         if (drag < 0) return false;
         int[] r = HudOverlay.rect(drag, this.font, width, height);
         int w = r[2], h = r[3];
@@ -200,9 +230,10 @@ public final class HudLayoutScreen extends Screen {
 
     @Override
     public boolean mouseReleased(MouseButtonEvent e) {
-        boolean was = drag >= 0 || scaleDragging;
+        boolean was = drag >= 0 || scaleDragging || panelDrag;
         drag = -1;
         scaleDragging = false;
+        panelDrag = false;
         if (was) PvpConfig.save();
         return was;
     }

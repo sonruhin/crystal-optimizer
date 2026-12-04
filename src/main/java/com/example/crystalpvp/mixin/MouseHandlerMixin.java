@@ -27,8 +27,10 @@ public abstract class MouseHandlerMixin {
         if (action == GLFW.GLFW_PRESS && input != null) HudOverlay.onClick(input.button());
     }
 
-    @Inject(method = "onScroll", at = @At("HEAD"), require = 0)
+    @Inject(method = "onScroll", at = @At("HEAD"), cancellable = true, require = 0)
     private void crystalpvp$onScroll(long window, double horizontal, double vertical, CallbackInfo ci) {
-        if (vertical != 0.0) ZoomModule.onScroll(vertical);
+        if (vertical != 0.0 && ZoomModule.onScroll(vertical)) {
+            ci.cancel();
+        }
     }
 }

@@ -78,8 +78,14 @@ public final class CrosshairOverlay {
                 && mc.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof LivingEntity) triggerHitmarker();
         if (PvpConfig.I.crosshairShieldBreakEnabled && mc.hitResult instanceof EntityHitResult hit
                 && hit.getEntity() instanceof LivingEntity living && living.isBlocking()) {
-            pendingShieldTarget = living.getId();
-            pendingShieldTicks = 12;
+            // Arm the break watch only when a shield break is actually possible (axe in hand),
+            // and only while the crosshair is on that blocking target. This avoids a false
+            // "shield break" when the target just lowers the shield or the cursor leaves them.
+            boolean axeInHand = mc.player.getMainHandItem().getItem() instanceof AxeItem;
+            if (axeInHand) {
+                pendingShieldTarget = living.getId();
+                pendingShieldTicks = 20; // ~1s window for the server to disable the shield
+            }
         }
     }
 
@@ -104,34 +110,36 @@ public final class CrosshairOverlay {
         if (pendingShieldTicks > 0) {
             pendingShieldTicks--;
             Entity target = mc.level.getEntity(pendingShieldTarget);
-            if (target instanceof LivingEntity living && !living.isBlocking()) {
-                // only when the shield really broke or was disabled by our attack:
-                // a target lowering the shield on its own must not trigger the effect
-                if (shieldReallyBroke(mc, living)) {
+            if (!(target instanceof LivingEntity living)) {
+                pendingShieldTarget = -1;
+                pendingShieldTicks = 0;
+                return;
+            }
+            boolean stillBlocking = living.isBlocking();
+            boolean stillAiming = mc.hitResult instanceof EntityHitResult hit && hit.getEntity() == living;
+            boolean axeInHand = mc.player.getMainHandItem().getItem() instanceof AxeItem;
+            if (!stillBlocking) {
+                // Fire ONLY when the shield actually broke/was disabled by an axe hit while still aiming.
+                // If the player simply lowered the shield or the crosshair left the target, do nothing.
+                if (stillAiming && axeInHand && shieldItemGone(living)) {
                     shieldBreakTicks = PvpConfig.I.crosshairShieldBreakStopOnAnimationEnd
                             ? 20 : PvpConfig.I.crosshairShieldBreakDuration;
                 }
                 pendingShieldTarget = -1;
                 pendingShieldTicks = 0;
-            } else if (target == null || pendingShieldTicks == 0) {
+            } else if (pendingShieldTicks == 0 || !stillAiming) {
+                // Timed out, or cursor left the blocking target: never treat that as a break.
                 pendingShieldTarget = -1;
+                pendingShieldTicks = 0;
             }
         }
     }
 
-    /**
-     * True only when the target's shield actually broke or was disabled: the shield is gone from
-     * the offhand, nearly destroyed, or an axe (which disables shields on block) is in our hand
-     * while we are still aiming at the target. Sliding the aim off the shield never triggers.
-     */
-    private static boolean shieldReallyBroke(Minecraft mc, LivingEntity living) {
+    /** Shield item is actually gone/broken (not just lowered). */
+    private static boolean shieldItemGone(LivingEntity living) {
         ItemStack off = living.getOffhandItem();
-        boolean shieldGone = off == null || off.isEmpty() || off.getItem() != Items.SHIELD
+        return off == null || off.isEmpty() || off.getItem() != Items.SHIELD
                 || (off.getMaxDamage() > 0 && off.getDamageValue() >= off.getMaxDamage() - 1);
-        if (shieldGone) return true;
-        boolean aimingAtTarget = mc.hitResult instanceof EntityHitResult hit && hit.getEntity() == living;
-        boolean axeInHand = mc.player != null && mc.player.getMainHandItem().getItem() instanceof AxeItem;
-        return aimingAtTarget && axeInHand;
     }
 
     /** Called by the firework-rocket mixin while the player is attached to a boosting rocket. */

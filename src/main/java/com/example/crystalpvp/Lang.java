@@ -240,9 +240,15 @@ public final class Lang {
         put("Smooth Zoom", "Yumuşak Zoom", "Плавный зум");
         put("Hold the zoom key for a smooth, adjustable zoom.", "Yumuşak ve ayarlanabilir zoom için zoom tuşunu basılı tutun.", "Удерживайте клавишу зума для плавного приближения.");
         put("Zoom Amount", "Zoom Miktarı", "Сила зума");
-        put("How far the camera zooms in (2x - 10x).", "Kameranın ne kadar yakınlaştığı (2x - 10x).", "Насколько приближается камера (2x - 10x).");
+        put("How far the camera zooms in (1x - 50x).", "Kameranın ne kadar yakınlaştığı (1x - 50x). Zoom açıkken tekerlekle ayarlanır.", "Насколько приближается камера (1x - 50x). Меняйте колёсиком во время зума.");
         put("Zoom Speed", "Zoom Hızı", "Скорость зума");
         put("How quickly the zoom starts and stops.", "Zoom'un ne kadar hızlı başlayıp durduğu.", "Как быстро начинается и заканчивается зум.");
+        put("Zoom Mouse Sensitivity", "Zoom Fare Hassasiyeti", "Чувствительность мыши при зуме");
+        put("While zoomed the mouse moves proportionally slower, exactly like Zoomify.", "Zoom açıkken fare Zoomify gibi orantılı olarak daha yavaş hareket eder.", "Во время зума мышь двигается пропорционально медленнее, как в Zoomify.");
+        put("Zoom Cinematic Camera", "Zoom Sinematik Kamera", "Кинематографичная камера при зуме");
+        put("Use the cinematic (smooth) camera while zoomed.", "Zoom açıkken sinematik (yumuşak) kamerayı kullan.", "Использовать плавную кинематографичную камеру во время зума.");
+        put("Zoom Toggle Mode", "Zoom Aç/Kapat Modu", "Режим переключения зума");
+        put("Press the zoom key once to toggle zoom, instead of holding it.", "Zoom tuşunu basılı tutmak yerine bir kez basarak aç/kapat.", "Нажмите клавишу зума один раз для переключения вместо удержания.");
         put("Fullbright", "Fullbright", "Fullbright");
         put("See in the dark without night vision potions.", "Gece görüşü iksiri olmadan karanlıkta görün.", "Видеть в темноте без зелий ночного зрения.");
         put("Totem Alarm", "Totem Uyarısı", "Сигнал тотема");
@@ -263,6 +269,14 @@ public final class Lang {
         put("HUD LAYOUT", "HUD DÜZENİ", "РАСКЛАДКА HUD");
         put("Drag the elements where you want them", "Öğeleri istediğiniz yere sürükleyin", "Перетащите элементы в нужное место");
         put("Right click = reset one element", "Sağ tık = bir öğeyi sıfırla", "ПКМ = сбросить элемент");
+        put("Drag to move", "Taşımak için sürükle", "Перетащите, чтобы двигать");
+        put("Size", "Boyut", "Размер");
+        put("Colour", "Renk", "Цвет");
+        put("Crosshair Icon Opacity", "Nişangah ikon saydamlığı", "Прозрачность иконок прицела");
+        put("PLAYER INSPECT", "OYUNCU İNCELEME", "ОСМОТР ИГРОКА");
+        put("Drag to rotate  |  Esc to close", "Döndürmek için sürükle  |  Esc ile kapat", "Перетащите для поворота  |  Esc — закрыть");
+        put("Drag to rotate", "Döndürmek için sürükle", "Перетащите для поворота");
+        put("Join a world to inspect", "İncelemek için bir dünyaya gir", "Зайдите в мир для осмотра");
 
         // ---- keybinds tab ----
         put("Profiles", "Profiller", "Профили");

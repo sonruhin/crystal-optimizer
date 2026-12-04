@@ -287,8 +287,8 @@ public class ModMenuScreen extends Screen {
         mod.add(new ToggleRow("Smooth Zoom", "Hold the zoom key for a smooth, adjustable zoom.", "performance",
                 "zoom smooth camera zoom in key c", true,
                 () -> PvpConfig.I.zoomEnabled, v -> { PvpConfig.I.zoomEnabled = v; PvpConfig.save(); }));
-        mod.add(new SliderRow("Zoom Amount", "How far the camera zooms in (2x - 10x).", "performance",
-                "zoom amount strength level x", 2, 10, 4,
+        mod.add(new SliderRow("Zoom Amount", "How far the camera zooms in (1x - 50x).", "performance",
+                "zoom amount strength level x", 1, 50, 4,
                 () -> PvpConfig.I.zoomAmount, v -> { PvpConfig.I.zoomAmount = v; PvpConfig.save(); },
                 v -> v + "x"));
         mod.add(new SliderRow("Zoom Speed", "How quickly the zoom starts and stops.", "performance",
@@ -694,8 +694,8 @@ public class ModMenuScreen extends Screen {
     }
 
     private void renderList(GuiGraphics g, int mx, int my, float dt, boolean interactive, float pulse) {
-        g.enableScissor(listX - 4, listY, listX + listW + 4, listY + listH);
-        boolean listHover = interactive && inList(mx, my);
+        // HUD category header is fixed (outside the scissored row list) so it never "bugs" when
+        // scrolling, matching Totem's fixed sub-tab behaviour.
         if (query.isEmpty() && tab == HUD) {
             String[] categories = {"General", "Armor", "Crosshair", "Totem"};
             for (int i = 0; i < HUD_CATEGORY_COUNT; i++) {
@@ -709,6 +709,8 @@ public class ModMenuScreen extends Screen {
                         i == hudCategory ? Gfx.TEXT : Gfx.DIM);
             }
         }
+        g.enableScissor(listX - 4, rowsTop() - 2, listX + listW + 4, listY + listH);
+        boolean listHover = interactive && inList(mx, my) && my >= rowsTop();
 
         if (query.isEmpty() && tab == INSPECTOR) {
             if (rightW > 0) inspector.render(g, this.font, listX, listY + 2, listW - 4, listH - 4, mx, my, dt, listHover);
@@ -869,8 +871,12 @@ public class ModMenuScreen extends Screen {
             return true;
         }
         if (rowsTab() && inList(mx, my)) {
+            int y = rowsTop() + 4 - Math.round(scroll);
             for (Row r : visibleRows()) {
-                if (r.isOver(mx, my) && r.click(mx, my)) { pressed = r; return true; }
+                // Never let a scrolled-away row (or one hidden under the fixed HUD tabs) be clicked.
+                boolean visuallyShown = y + r.h >= rowsTop() && y <= listY + listH;
+                if (visuallyShown && r.isOver(mx, my) && r.click(mx, my)) { pressed = r; return true; }
+                y += r.h;
             }
         }
         return false;
@@ -895,7 +901,11 @@ public class ModMenuScreen extends Screen {
     @Override
     public boolean mouseScrolled(double mx, double my, double sx, double sy) {
         if (splashActive()) return false;
-        if (query.isEmpty() && tab == HUD && Gfx.in(mx, my, listX, listY, listW, 26)) return true;
+        // HUD category header stays fixed; don't let wheel change values while over it.
+        if (query.isEmpty() && tab == HUD && Gfx.in(mx, my, listX, listY, listW, 26)) {
+            targetScroll = Gfx.clamp(targetScroll - (float) sy * 16f, 0f, maxScroll(visibleRows()));
+            return true;
+        }
         int tabTop = tabY0 - 2;
         int tabBottom = py + ph - 20;
         if (Gfx.in(mx, my, px + 1, tabTop, sideW - 2, tabBottom - tabTop)) {
@@ -915,8 +925,11 @@ public class ModMenuScreen extends Screen {
         if (InputConstants.isKeyDown(win, InputConstants.KEY_LCONTROL)) step = 10;
         else if (InputConstants.isKeyDown(win, InputConstants.KEY_LSHIFT)) step = 5;
         List<Row> rows = visibleRows();
+        int y = rowsTop() + 4 - Math.round(scroll);
         for (Row r : rows) {
-            if (r.isOver(mx, my) && r.scroll(mx, my, sy, step)) return true;
+            boolean visuallyShown = y + r.h >= rowsTop() && y <= listY + listH;
+            if (visuallyShown && r.isOver(mx, my) && r.scroll(mx, my, sy, step)) return true;
+            y += r.h;
         }
         targetScroll = Gfx.clamp(targetScroll - (float) sy * 16f, 0f, maxScroll(rows));
         return true;

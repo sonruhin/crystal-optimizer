@@ -57,9 +57,8 @@ public final class CycleRow extends Row {
 
     @Override
     public boolean scroll(double mx, double my, double dy, int step) {
-        int d = dy > 0 ? 1 : -1;
-        set.accept((get.getAsInt() + d + labels.length) % labels.length);
-        flash = 0.6f;
-        return true;
+        // No wheel value change: click the row (or its reset icon) instead. This keeps settings
+        // like "HUD Background" from changing while the user is only scrolling the list.
+        return false;
     }
 }

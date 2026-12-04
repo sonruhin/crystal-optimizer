@@ -251,14 +251,6 @@ public final class HudOverlay {
         int y = Math.round(Gfx.clamp(fy, 0f, 1f) * Math.max(0, sh - h));
         x = Gfx.clamp(x, 0, Math.max(0, sw - w));
         y = Gfx.clamp(y, 0, Math.max(0, sh - h));
-        if (idx == CROSSHAIR) {
-            // Crosshair Addons always draws its icons on the real crosshair: a drag only nudges
-            // them, and a drop close to the middle snaps back onto the exact screen centre.
-            if (Math.abs(x + w / 2 - sw / 2) <= 10 && Math.abs(y + h / 2 - sh / 2) <= 10) {
-                x = Math.round(sw / 2f - w / 2f);
-                y = Math.round(sh / 2f - h / 2f);
-            }
-        }
         return new int[]{x, y, w, h};
     }
 
