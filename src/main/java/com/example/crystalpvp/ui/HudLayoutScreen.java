@@ -171,13 +171,6 @@ public final class HudLayoutScreen extends Screen {
             offY = (int) my - p[1];
             return true;
         }
-        int[] p = panelRect();
-        if (e.button() == 0 && Gfx.in(mx, my, p[0], p[1], p[2], 18)) {
-            panelDrag = true;
-            offX = (int) mx - p[0];
-            offY = (int) my - p[1];
-            return true;
-        }
         int[] t = scaleTrack();
         if (e.button() == 0 && Gfx.in(mx, my, t[0] - 4, t[1] - 6, t[2] + 8, t[3] + 12)) {
             scaleDragging = true;
