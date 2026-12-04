@@ -99,6 +99,7 @@ public final class Gfx {
             case "anchor_explode":hue = -160;bri = 1.00f; break;
             case "crystal_break": hue = -45; bri = 1.15f; break;
             case "glowstone":     hue = 105; bri = 1.12f; break;
+            case "totem":         hue = 42;  bri = 1.10f; break;
             default: {
                 int h = Math.abs(name.hashCode() % 120) - 60;
                 hue = h; bri = 0.95f + (Math.abs(h) % 20) / 100f;
@@ -191,7 +192,7 @@ public final class Gfx {
         return new float[]{h, s, max};
     }
 
-    private static int hsbToRgb(float h, float s, float v) {
+    public static int hsbToRgb(float h, float s, float v) {
         float c = v * s;
         float x = c * (1 - Math.abs((h * 6f) % 2f - 1));
         float m = v - c;
@@ -230,6 +231,9 @@ public final class Gfx {
         if (sharp && r > 2 && style() != STYLE_IPHONE) r = 0;
         else r = styleRadius(r);
         r = Math.min(r, Math.min(w, h) / 2);
+        // Tiny cells (inventory / palette slots) never need a big curve: every radius step costs two
+        // fills, and there are hundreds of slots in the Presets tab.
+        if (Math.min(w, h) < 24) r = Math.min(r, 3);
         if (r <= 0) { g.fill(x, y, x + w, y + h, color); return; }
         // Rounded corners: rows that share the same inset are drawn as one band, so a small radius
         // costs only a handful of fills instead of two per row (matters a lot in the Presets grid).
@@ -264,8 +268,10 @@ public final class Gfx {
     public static void rrectBordered(GuiGraphics g, int x, int y, int w, int h, int r, int fill, int border) {
         if (w <= 0 || h <= 0) return;
         if (style() == STYLE_IPHONE) {
-            if (w >= 10 && h >= 10) { liquidGlass(g, x, y, w, h, r, fill, border); return; }
-            // tiny control (slider knob): a small glossy pill, no glass layers
+            // Only real panels get the full glass treatment. Small cells and buttons are far too
+            // many per frame for its ~60 fills each (the Presets grid has well over a hundred).
+            if (w >= 30 && h >= 20) { liquidGlass(g, x, y, w, h, r, fill, border); return; }
+            // tiny control (slot / small button): a small glossy pill, no glass layers
             int rr = Math.min(Math.max(3, r), Math.min(w, h) / 2);
             rrect(g, x, y, w, h, rr, alpha(0xFFFFFFFF, 0.40f));
             rrect(g, x + 1, y + 1, Math.max(1, w - 2), Math.max(1, h - 2), Math.max(0, rr - 1), fill);
@@ -396,10 +402,14 @@ public final class Gfx {
     }
 
     public static void textScaled(GuiGraphics g, Font f, String s, int x, int y, float scale, int color) {
+        textScaled(g, f, s, x, y, scale, color, true);
+    }
+
+    public static void textScaled(GuiGraphics g, Font f, String s, int x, int y, float scale, int color, boolean shadow) {
         g.pose().pushMatrix();
         g.pose().translate((float) x, (float) y);
         g.pose().scale(scale, scale);
-        g.drawString(f, s, 0, 0, color);
+        g.drawString(f, s, 0, 0, color, shadow);
         g.pose().popMatrix();
     }
 

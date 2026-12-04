@@ -2,5 +2,10 @@
   "key.category.crystalpvp.main": "Crystal Optimizer",
   "key.crystalpvp.menu": "Open Crystal Optimizer Menu",
   "key.crystalpvp.explosion": "Toggle Explosion Optimizer",
-  "key.crystalpvp.arrange": "Arrange Inventory (active preset)"
+  "key.crystalpvp.arrange": "Arrange Inventory (active preset)",
+  "key.crystalpvp.zoom": "Smooth Zoom (hold)",
+  "key.crystalpvp.fullbright": "Toggle Fullbright",
+  "key.crystalpvp.totem": "Toggle Totem Alarm",
+  "key.crystalpvp.hud": "Toggle HUD",
+  "key.crystalpvp.inspect": "Inspect Totem"
 }

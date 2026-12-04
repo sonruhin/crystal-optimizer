@@ -90,6 +90,12 @@ public final class PlayerModelPanel {
     }
 
     private void drawModel(GuiGraphics g, LivingEntity entity, int mx, int my) {
+        drawModelAt(g, entity, bx, by, bw, bh, PvpConfig.I.modelScale, yaw);
+    }
+
+    /** Shared player renderer used by the original in-panel inspector. */
+    public static void drawModelAt(GuiGraphics g, LivingEntity entity, int x, int y, int w, int h,
+                                   int scalePercent, float yaw) {
         EntityRenderDispatcher dispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
         EntityRenderer<? super LivingEntity, ?> renderer = dispatcher.getRenderer(entity);
         EntityRenderState state = renderer.createRenderState(entity, 1.0F);
@@ -106,7 +112,8 @@ public final class PlayerModelPanel {
         }
         Vector3f translation = new Vector3f(0.0F, state.boundingBoxHeight / 2.0F + 0.0625F, 0.0F);
         Quaternionf rot = new Quaternionf().rotateZ((float) Math.PI);
-        g.submitEntityRenderState(state, bh * 0.42f * (PvpConfig.I.modelScale / 100f), translation, rot, null, bx, by, bx + bw, by + bh);
+        g.submitEntityRenderState(state, h * 0.42f * (scalePercent / 100f), translation, rot, null,
+                x, y, x + w, y + h);
     }
 
     /** Custom info window (drawn above the 3D model). */

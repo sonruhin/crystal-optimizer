@@ -7,7 +7,21 @@
     "ParticleEngineMixin",
     "SoundManagerMixin",
     "AbstractSoundInstanceAccessor",
-    "ItemInHandRendererMixin"
+    "ItemInHandRendererMixin",
+    "ItemInHandLayerMixin",
+    "ItemHighlightMixin",
+    "EntityRendererMixin",
+    "ScreenEffectRendererMixin",
+    "SpriteContentsMixin",
+    "TotemParticleMixin",
+    "GameRendererMixin",
+    "MouseHandlerMixin",
+    "MouseHandlerAccessor",
+    "OptionInstanceAccessor",
+    "ClientPacketListenerMixin",
+    "FireworkRocketEntityMixin",
+    "GuiGraphicsExtractorMixin",
+    "OptionsMixin"
   ],
   "injectors": { "defaultRequire": 0 }
 }

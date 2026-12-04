@@ -1,5 +1,6 @@
 package com.example.crystalpvp.ui;
 
+import com.example.crystalpvp.Lang;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 
@@ -12,6 +13,7 @@ public abstract class Row {
     public final int h;
     protected int rx, ry, rw;
     protected float hover = 0f, flash = 0f;
+    private long hoverStartedNs;
 
     protected Row(String name, String desc, String icon, String keywords) { this(name, desc, icon, keywords, H); }
 
@@ -44,15 +46,33 @@ public abstract class Row {
     public final void render(GuiGraphics g, Font font, int x, int y, int w, int mx, int my, boolean listHovered, float dt) {
         rx = x; ry = y; rw = w;
         boolean hov = listHovered && Gfx.in(mx, my, x, y, w, h - 4);
+        if (hov && hoverStartedNs == 0L) hoverStartedNs = System.nanoTime();
+        else if (!hov) hoverStartedNs = 0L;
         hover = Gfx.approach(hover, hov ? 1f : 0f, dt, 14f);
         flash = Gfx.approach(flash, 0f, dt, 5f);
         int bg = Gfx.mix(Gfx.CARD, Gfx.CARD_HOVER, hover);
         Gfx.glow(g, x, y, w, h - 4, 6, Gfx.ACCENT, hover * 0.9f + flash);
         Gfx.rrectBordered(g, x, y, w, h - 4, 6, bg, Gfx.mix(Gfx.BORDER, Gfx.ACCENT, Math.max(hover * 0.7f, flash)));
         Gfx.icon(g, icon, x + 8, y + 6, 16, 1f);
-        Gfx.text(g, font, fit(font, name, rw - 36 - reserveName(font), 1f), x + 30, y + 5, Gfx.TEXT);
-        Gfx.textScaled(g, font, fit(font, desc, rw - 36 - reserveDesc(font), 0.75f), x + 30, y + 16, 0.75f, Gfx.DIM);
+        drawLabel(g, font, Lang.s(name), x + 30, y + 5, rw - 36 - reserveName(font), 1f, Gfx.TEXT, hov);
+        drawLabel(g, font, Lang.s(desc), x + 30, y + 16, rw - 36 - reserveDesc(font), 0.75f, Gfx.DIM, hov);
         renderControl(g, font, mx, my, dt);
+    }
+
+    private void drawLabel(GuiGraphics g, Font font, String text, int x, int y, int maxWidth,
+                           float scale, int color, boolean hovered) {
+        int width = Math.max(0, maxWidth);
+        if (!hovered || hoverStartedNs == 0L || font.width(text) * scale <= width) {
+            Gfx.textScaled(g, font, fit(font, text, width, scale), x, y, scale, color);
+            return;
+        }
+
+        long elapsed = System.nanoTime() - hoverStartedNs - 550_000_000L;
+        float overflow = Math.max(0f, font.width(text) * scale - width);
+        float offset = Math.min(overflow, Math.max(0L, elapsed) / 1_000_000_000f * 18f);
+        g.enableScissor(x, y, x + width, y + 10);
+        Gfx.textScaled(g, font, text, x - Math.round(offset), y, scale, color);
+        g.disableScissor();
     }
 
     protected abstract void renderControl(GuiGraphics g, Font font, int mx, int my, float dt);

@@ -25,13 +25,16 @@ public final class PresetsView {
     private static final int SLOT = 18;
     private final Consumer<String> toast;
 
+    private static final String[] CAT_NAMES = {"cPvP", "Fight", "Block", "Armor", "Tools", "Food"};
+
     private int selected = -1;
+    private int paletteCat = 0;
     private String brush = "END_CRYSTAL";           // "" = eraser
     private boolean editingName = false;
     private String nameBuf = "";
     private int listOffset = 0;
     private float scrollY = 0f;
-    private int viewH = 0, contentH = 0;
+    private int viewH = 0, contentH = 0, viewTop = 0;
     private int x0, y0, w0;                         // view origin (with scroll applied to y0)
 
     public PresetsView(Consumer<String> toast) { this.toast = toast; }
@@ -47,6 +50,13 @@ public final class PresetsView {
 
     // ------------------------------------------------------------ geometry
     private int leftW() { return 92; }
+
+    /** How many preset names fit in the left column for the current view height. */
+    private int listRows() {
+        int rows = (viewH - 96) / 20;                 // title + list + New button + hints + Drop button
+        return Gfx.clamp(rows, 1, 12);
+    }
+
     private int rx() { return x0 + leftW() + 8; }
     private int[] nameRect() { return new int[]{rx(), y0, w0 - leftW() - 8, 18}; }
     private int[] btn(int row, int col, int cols) {
@@ -62,10 +72,65 @@ public final class PresetsView {
         int y = idx <= 8 ? gridY() + 3 * SLOT + 4 : gridY() + ((idx - 9) / 9) * SLOT; // hotbar = bottom row
         return new int[]{gridX() + col * SLOT, y, SLOT, SLOT};
     }
-    private int paletteY() { return gridY() + 4 * SLOT + 4 + 16; }
-    private int[] paletteRect(int i) { return new int[]{rx() + (i % 9) * SLOT, paletteY() + (i / 9) * SLOT, SLOT, SLOT}; }
-    private int paletteRows() { return Math.max(1, (ItemPalette.ITEMS.size() + 1 + 8) / 9); }
+    private int paletteY() { return gridY() + 4 * SLOT + 4 + 26; }
+    /** Palette wraps into as many columns as the view width allows (9..16), so less scrolling is needed. */
+    private int paletteCols() { return Math.max(9, Math.min(16, (w0 - leftW() - 8) / SLOT)); }
+    private int[] paletteRect(int i) {
+        int cols = paletteCols();
+        return new int[]{rx() + (i % cols) * SLOT, paletteY() + (i / cols) * SLOT, SLOT, SLOT};
+    }
+    private int paletteRows() { return Math.max(1, (catKeys(paletteCat).size() + 1 + paletteCols() - 1) / paletteCols()); }
     private int bottomY() { return paletteY() + paletteRows() * SLOT + 8; }
+
+    /** Category chip above the palette (6 across). */
+    private int[] catRect(int i) {
+        int gap = 2, total = w0 - leftW() - 8;
+        int bw = (total - gap * (CAT_NAMES.length - 1)) / CAT_NAMES.length;
+        return new int[]{rx() + i * (bw + gap), paletteY() - 16, bw, 12};
+    }
+
+    // ------------------------------------------------------------ palette groups
+    // Drawing all ~160 items at once was the reason this tab felt heavy: every item icon is its own
+    // draw. Splitting them into small groups keeps at most ~35 on screen, like a vanilla creative tab.
+    private static final java.util.Set<String> CPVP = new java.util.HashSet<>(java.util.Arrays.asList(
+            "END_CRYSTAL", "OBSIDIAN", "CRYING_OBSIDIAN", "RESPAWN_ANCHOR", "GLOWSTONE", "TOTEM_OF_UNDYING",
+            "NETHERITE_SWORD", "DIAMOND_SWORD", "NETHERITE_PICKAXE", "DIAMOND_PICKAXE",
+            "NETHERITE_AXE", "DIAMOND_AXE", "ENDER_PEARL", "EXPERIENCE_BOTTLE",
+            "GOLDEN_APPLE", "ENCHANTED_GOLDEN_APPLE", "WATER_BUCKET", "LAVA_BUCKET", "COBWEB",
+            "WIND_CHARGE", "FIRE_CHARGE", "TNT", "SHIELD", "BOW", "CROSSBOW", "ARROW", "TRIDENT",
+            "ELYTRA", "FIREWORK_ROCKET", "WHITE_BED", "RED_BED", "END_STONE", "NETHERRACK",
+            "BLUE_ICE", "SLIME_BLOCK", "HONEY_BLOCK", "SNOWBALL", "EGG"));
+
+    private static List<List<String>> CATS;
+
+    private static int categoryOf(String key) {
+        if (CPVP.contains(key)) return 0;
+        if (key.endsWith("HELMET") || key.endsWith("CHESTPLATE") || key.endsWith("LEGGINGS") || key.endsWith("BOOTS")) return 3;
+        if (key.contains("PICKAXE") || key.contains("SHOVEL") || key.contains("HOE") || key.contains("BUCKET")
+                || key.equals("FLINT_AND_STEEL") || key.equals("SHEARS") || key.equals("FISHING_ROD") || key.equals("BRUSH")
+                || key.equals("SPYGLASS") || key.contains("COMPASS") || key.equals("CLOCK") || key.equals("TORCH")
+                || key.equals("SOUL_TORCH") || key.equals("LADDER") || key.equals("STRING") || key.equals("TRIPWIRE_HOOK")
+                || key.equals("LEVER") || key.contains("BUTTON") || key.contains("RAIL") || key.equals("LEAD")
+                || key.equals("NAME_TAG") || key.equals("SADDLE") || key.equals("ENDER_EYE") || key.equals("SCAFFOLDING")) return 4;
+        if (key.contains("SWORD") || key.contains("AXE") || key.contains("SPEAR") || key.equals("MACE")
+                || key.contains("BOW") || key.contains("ARROW") || key.equals("TRIDENT") || key.equals("SHIELD")
+                || key.equals("ELYTRA")) return 1;
+        if (key.contains("POTION") || key.contains("STEW") || key.contains("APPLE") || key.contains("CARROT")
+                || key.contains("BEEF") || key.contains("PORKCHOP") || key.equals("BREAD")
+                || key.equals("HONEY_BOTTLE") || key.equals("CHORUS_FRUIT")) return 5;
+        return 2;
+    }
+
+    /** Keys of one palette group, built once. */
+    private static List<String> catKeys(int cat) {
+        if (CATS == null) {
+            List<List<String>> all = new ArrayList<>();
+            for (int i = 0; i < CAT_NAMES.length; i++) all.add(new ArrayList<>());
+            for (String k : ItemPalette.ITEMS.keySet()) all.get(categoryOf(k)).add(k);
+            CATS = all;
+        }
+        return CATS.get(Gfx.clamp(cat, 0, CAT_NAMES.length - 1));
+    }
 
     private static boolean hit(double mx, double my, int[] r) { return Gfx.in(mx, my, r[0], r[1], r[2], r[3]); }
 
@@ -78,22 +143,29 @@ public final class PresetsView {
     // ------------------------------------------------------------ render
     public void render(GuiGraphics g, Font f, int x, int y, int w, int h, int mx, int my, float dt, boolean interactive) {
         viewH = h;
-        int fullH = 70 + 4 * SLOT + 4 + 16 + paletteRows() * SLOT + 8 + 22;
+        viewTop = y;
+        x0 = x; w0 = w;
+        int fullH = 70 + 4 * SLOT + 4 + 26 + paletteRows() * SLOT + 8 + 22;
         contentH = Math.max(fullH, 120);
         float maxScroll = Math.max(0, contentH - h);
         scrollY = Gfx.clamp(scrollY, 0f, maxScroll);
-        x0 = x; y0 = y - Math.round(scrollY); w0 = w;
+        y0 = y - Math.round(scrollY);
 
         PvpConfig.Preset p = sel();
         List<PvpConfig.Preset> all = presets();
 
-        // ---- left: preset list ----
-        Gfx.text(g, f, "Presets", x0 + 2, y0 + 3, Gfx.TEXT);
-        int rows = Math.max(1, Math.min(all.size(), 9));
+        // ---- left: preset list (stays in place while the right side scrolls) ----
+        int listTop = y + 18;
+        int rows = listRows();
         listOffset = Gfx.clamp(listOffset, 0, Math.max(0, all.size() - rows));
+        String listTitle = all.size() > rows
+                ? "Presets " + (listOffset + 1) + "-" + Math.min(all.size(), listOffset + rows) + "/" + all.size()
+                : "Presets";
+        Gfx.text(g, f, listTitle, x0 + 2, y + 3, Gfx.TEXT);
         for (int i = 0; i < rows && i + listOffset < all.size(); i++) {
             int idx = i + listOffset;
-            int[] r = {x0, y0 + 18 + i * 20, leftW(), 18};
+            int[] r = {x0, listTop + i * 20, leftW(), 18};
+            if (r[1] + r[3] <= y || r[1] >= y + viewH) continue;
             boolean hov = interactive && hit(mx, my, r);
             boolean isSel = idx == selected;
             Gfx.glow(g, r[0], r[1], r[2], r[3], 5, Gfx.ACCENT, isSel ? 0.8f : hov ? 0.4f : 0f);
@@ -103,7 +175,15 @@ public final class PresetsView {
             Gfx.text(g, f, nm, r[0] + 6, r[1] + 5, Gfx.TEXT);
             if (idx == PvpConfig.I.activePreset) Gfx.rrect(g, r[0] + r[2] - 10, r[1] + 7, 4, 4, 2, Gfx.GOOD);
         }
-        int[] nr = {x0, y0 + 18 + rows * 20 + 2, leftW(), 16};
+        // the list scrolls with the wheel over this column only: show where we are
+        if (all.size() > rows) {
+            int trackH = rows * 20, maxOff = all.size() - rows;
+            int th = Math.max(10, Math.round(trackH * rows / (float) all.size()));
+            int ty = listTop + Math.round((trackH - th) * (listOffset / (float) maxOff));
+            Gfx.rrect(g, x0 + leftW() - 2, listTop, 2, trackH, 1, Gfx.alpha(Gfx.BORDER, 0.5f));
+            Gfx.rrect(g, x0 + leftW() - 3, ty, 3, th, 1, Gfx.alpha(Gfx.ACCENT, 0.75f));
+        }
+        int[] nr = {x0, listTop + rows * 20 + 2, leftW(), 16};
         button(g, f, nr, "+ New", interactive && hit(mx, my, nr), Gfx.ACCENT);
         Gfx.textScaled(g, f, "green dot = active", x0 + 2, nr[1] + 22, 0.7f, Gfx.DIM);
         int[] de = {x0, nr[1] + 34, leftW(), 18};
@@ -130,28 +210,41 @@ public final class PresetsView {
         Gfx.textScaled(g, f, "Inventory layout  (left click = place, right click = clear)", rx(), y0 + 62, 0.72f, Gfx.DIM);
         for (int idx = 0; idx <= 36; idx++) {
             int[] sr = slotRect(idx);
-            if (sr[1] + SLOT < y0 || sr[1] > y0 + viewH) continue;   // off-screen: skip the draw work
+            if (sr[1] + SLOT <= y || sr[1] >= y + viewH) continue;   // outside the fixed viewport: skip the draw work
             drawSlot(g, f, idx, p, mx, my, interactive);
         }
         Gfx.textScaled(g, f, "offhand", slotRect(36)[0] - 2, slotRect(36)[1] + SLOT + 1, 0.6f, Gfx.DIM);
         Gfx.textScaled(g, f, "hotbar", gridX() + 2, slotRect(0)[1] - 7, 0.6f, Gfx.DIM);
 
-        // ---- palette ----
-        Gfx.textScaled(g, f, "Brush", rx(), paletteY() - 9, 0.72f, Gfx.DIM);
+        // ---- palette: category chips + items ----
+        for (int i = 0; i < CAT_NAMES.length; i++) {
+            int[] cr = catRect(i);
+            if (cr[1] + cr[3] <= y || cr[1] >= y + viewH) continue;
+            boolean on = i == paletteCat, ch = interactive && hit(mx, my, cr);
+            if (on || ch) Gfx.rrectBordered(g, cr[0], cr[1], cr[2], cr[3], 3,
+                    on ? Gfx.CARD_HOVER : Gfx.CARD, on ? Gfx.ACCENT : Gfx.BORDER);
+            else Gfx.rrect(g, cr[0], cr[1], cr[2], cr[3], 3, Gfx.TRACK);
+            int tw = (int) (f.width(CAT_NAMES[i]) * 0.5f);
+            Gfx.textScaled(g, f, CAT_NAMES[i], cr[0] + (cr[2] - tw) / 2, cr[1] + 3, 0.5f, on ? Gfx.TEXT : Gfx.DIM);
+        }
+        List<String> palette = catKeys(paletteCat);
         int n = 0;
-        for (String key : ItemPalette.ITEMS.keySet()) {
+        for (String key : palette) {
             int[] r = paletteRect(n++);
-            if (r[1] + SLOT < y0 || r[1] > y0 + viewH) continue;   // off-screen: skip 159 item slots
+            if (r[1] + SLOT <= y || r[1] >= y + viewH) continue;   // outside the fixed viewport: skip the item draw
             boolean hov = interactive && hit(mx, my, r), on = key.equals(brush);
-            Gfx.glow(g, r[0], r[1], r[2] - 1, r[3] - 1, 3, Gfx.ACCENT, on ? 0.9f : hov ? 0.4f : 0f);
+            if (on || hov) Gfx.glow(g, r[0], r[1], r[2] - 1, r[3] - 1, 3, Gfx.ACCENT, on ? 0.9f : 0.4f);
             Gfx.rrectBordered(g, r[0], r[1], r[2] - 1, r[3] - 1, 3, on ? Gfx.CARD_HOVER : Gfx.TRACK, on ? Gfx.ACCENT : Gfx.BORDER);
-            g.renderItem(ItemPalette.stack(key), r[0] + 1, r[1] + 1);
-            if (hov) g.setTooltipForNextFrame(f, ItemPalette.stack(key), mx, my);
+            ItemStack st = ItemPalette.stack(key);
+            g.renderItem(st, r[0] + 1, r[1] + 1);
+            if (hov) g.setTooltipForNextFrame(f, st, mx, my);
         }
         int[] er = paletteRect(n);
-        boolean eraser = brush.isEmpty(), eh = interactive && hit(mx, my, er);
-        Gfx.rrectBordered(g, er[0], er[1], er[2] - 1, er[3] - 1, 3, eraser ? Gfx.CARD_HOVER : Gfx.TRACK, eraser ? Gfx.BAD : eh ? Gfx.ACCENT : Gfx.BORDER);
-        Gfx.textCentered(g, f, "x", er[0] + er[2] / 2, er[1] + 5, Gfx.BAD);
+        if (er[1] + SLOT > y && er[1] < y + viewH) {
+            boolean eraser = brush.isEmpty(), eh = interactive && hit(mx, my, er);
+            Gfx.rrectBordered(g, er[0], er[1], er[2] - 1, er[3] - 1, 3, eraser ? Gfx.CARD_HOVER : Gfx.TRACK, eraser ? Gfx.BAD : eh ? Gfx.ACCENT : Gfx.BORDER);
+            Gfx.textCentered(g, f, "x", er[0] + er[2] / 2, er[1] + 5, Gfx.BAD);
+        }
 
         // ---- bottom: auto sort + arrange ----
         int by = bottomY();
@@ -161,11 +254,13 @@ public final class PresetsView {
         String q = InventoryManager.queued() > 0 ? " (" + InventoryManager.queued() + ")" : "";
         button(g, f, ar, "Arrange Now" + q, interactive && hit(mx, my, ar), Gfx.WARN);
 
-        // scroll hint when the view is taller than the area
+        // scrollbar: always clearly visible while the content is taller than the view
         if (maxScroll > 0) {
-            int th = Math.max(16, Math.round(h * h / (float) contentH));
-            int ty = y + Math.round((h - th) * (scrollY / maxScroll));
-            Gfx.rrect(g, x + w + 2, ty, 3, th, 1, Gfx.alpha(Gfx.ACCENT, 0.6f));
+            int track = h;
+            int th = Math.max(16, Math.round(track * h / (float) contentH));
+            int ty = y + Math.round((track - th) * (scrollY / maxScroll));
+            Gfx.rrect(g, x + w + 2, y, 3, track, 1, Gfx.alpha(Gfx.BORDER, 0.55f));
+            Gfx.rrect(g, x + w + 1, ty, 4, th, 1, Gfx.alpha(Gfx.ACCENT, 0.8f));
         }
     }
 
@@ -185,6 +280,7 @@ public final class PresetsView {
 
     // ------------------------------------------------------------ input
     public boolean click(double mx, double my, int button) {
+        if (my < viewTop || my >= viewTop + viewH) return false;   // clicks outside the visible view do nothing
         PvpConfig.Preset p = sel();
         List<PvpConfig.Preset> all = presets();
 
@@ -204,20 +300,24 @@ public final class PresetsView {
             }
         }
         // palette
+        for (int i = 0; i < CAT_NAMES.length; i++) {
+            if (hit(mx, my, catRect(i))) { paletteCat = i; return true; }
+        }
         int n = 0;
-        for (String key : ItemPalette.ITEMS.keySet()) {
+        for (String key : catKeys(paletteCat)) {
             if (hit(mx, my, paletteRect(n++))) { brush = key; return true; }
         }
         if (hit(mx, my, paletteRect(n))) { brush = ""; return true; }
 
         if (button != 0) return false;
 
-        // list
-        int rows = Math.max(1, Math.min(all.size(), 9));
+        // list (fixed column, same geometry as the render)
+        int rows = listRows();
+        int listTop = viewTop + 18;
         for (int i = 0; i < rows && i + listOffset < all.size(); i++) {
-            if (hit(mx, my, new int[]{x0, y0 + 18 + i * 20, leftW(), 18})) { selected = i + listOffset; return true; }
+            if (hit(mx, my, new int[]{x0, listTop + i * 20, leftW(), 18})) { selected = i + listOffset; return true; }
         }
-        int nrY = y0 + 18 + rows * 20 + 2;
+        int nrY = listTop + rows * 20 + 2;
         if (hit(mx, my, new int[]{x0, nrY, leftW(), 16})) {
             PvpConfig.Preset np = PvpConfig.capture("Preset " + (all.size() + 1), p.layout);
             all.add(np);
@@ -289,7 +389,7 @@ public final class PresetsView {
 
     public boolean scroll(double dy, int listHoverX) {
         if (listHoverX >= 0 && listHoverX < x0 + leftW()) {
-            listOffset = Gfx.clamp(listOffset - (int) Math.signum(dy), 0, Math.max(0, presets().size() - 9));
+            listOffset = Gfx.clamp(listOffset - (int) Math.signum(dy), 0, Math.max(0, presets().size() - listRows()));
             return true;
         }
         scrollY = Gfx.clamp(scrollY - (float) dy * 16f, 0f, Math.max(0, contentH - viewH));

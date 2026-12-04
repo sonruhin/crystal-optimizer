@@ -1,0 +1,11 @@
+{
+  "key.category.crystalpvp.main": "Crystal Optimizer",
+  "key.crystalpvp.menu": "Открыть меню Crystal Optimizer",
+  "key.crystalpvp.explosion": "Переключить оптимизатор взрывов",
+  "key.crystalpvp.arrange": "Разложить инвентарь (активный пресет)",
+  "key.crystalpvp.zoom": "Плавный зум (удерживать)",
+  "key.crystalpvp.fullbright": "Переключить Fullbright",
+  "key.crystalpvp.totem": "Переключить сигнал тотема",
+  "key.crystalpvp.hud": "Переключить HUD",
+  "key.crystalpvp.inspect": "Осмотреть тотем"
+}

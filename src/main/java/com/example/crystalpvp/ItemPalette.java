@@ -222,5 +222,24 @@ public final class ItemPalette {
     }
 
     public static Item get(String key) { return key == null ? null : ITEMS.get(key); }
-    public static ItemStack stack(String key) { Item i = get(key); return i == null ? ItemStack.EMPTY : new ItemStack(i); }
+
+    /** Cached stacks: a new ItemStack per frame per slot was pure garbage on a phone. */
+    private static final Map<String, ItemStack> STACKS = new LinkedHashMap<>();
+
+    public static ItemStack stack(String key) {
+        if (key == null) return ItemStack.EMPTY;
+        ItemStack cached = STACKS.get(key);
+        if (cached != null) return cached;
+        Item i = ITEMS.get(key);
+        if (i == null) return ItemStack.EMPTY;
+        ItemStack st = new ItemStack(i);
+        STACKS.put(key, st);
+        return st;
+    }
+
+    /** Cached stack for an item that was picked from the game itself (armor, offhand...). */
+    public static ItemStack stackOf(Item item) {
+        if (item == null || item == Items.AIR) return ItemStack.EMPTY;
+        return STACKS.computeIfAbsent("item:" + BuiltInRegistries.ITEM.getKey(item), k -> new ItemStack(item));
+    }
 }
