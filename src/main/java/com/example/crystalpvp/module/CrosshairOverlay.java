@@ -246,7 +246,10 @@ public final class CrosshairOverlay {
         }
         int throughX = progress >= 1f ? maxX : minX + Math.max(1, (int) Math.ceil((maxX - minX + 1) * progress)) - 1;
         g.pose().pushMatrix();
-        g.pose().translate(Math.round(left), Math.round(top));
+        // Floor, not round: vanilla blits its 15px crosshair at (guiSize - 15) / 2 with integer
+        // truncation, so an exact half-pixel centre has to land on the same pixel as the vanilla
+        // crosshair instead of one pixel past it.
+        g.pose().translate((int) Math.floor(left), (int) Math.floor(top));
         g.pose().scale(scale, scale);
         float opa;
         try { opa = Gfx.clamp(PvpConfig.I.crosshairIconOpacity, 30, 100) / 100f; } catch (Exception e) { opa = 0.85f; }
